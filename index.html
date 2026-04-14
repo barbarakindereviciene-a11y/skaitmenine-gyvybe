@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skaitmeninės gyvybės anatomija | DI Avatarų Kūrimas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #050508;
+            --bg-secondary: #0a0a10;
+            --text-primary: #ffffff;
+            --text-secondary: #9ca3af;
+            --accent-primary: #8b5cf6;
+            --accent-secondary: #3b82f6;
+            --gradient-text: linear-gradient(135deg, #e2e8f0 0%, #8b5cf6 50%, #3b82f6 100%);
+            --gradient-bg: linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(59, 130, 246, 0.15) 100%);
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-blur: blur(16px);
+            --nav-height: 80px;
+            --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background:
+                radial-gradient(circle at 15% 50%, rgba(139, 92, 246, 0.1), transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(59, 130, 246, 0.1), transparent 50%);
+        }
+
+        h1, h2, h3, h4 {
+            line-height: 1.2;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 120px 20px;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+            display: inline-block;
+            background: var(--gradient-text);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-subtitle {
+            max-width: 680px;
+            margin: 0 auto;
+            color: var(--text-secondary);
+            font-size: 1.125rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 16px 32px;
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            color: white;
+            text-decoration: none;
+            background: var(--gradient-bg);
+            backdrop-filter: var(--glass-blur);
+            font-weight: 500;
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .btn::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn:hover::before { left: 100%; }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(139, 92, 246, 0.2);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .glass-card {
+            padding: 40px;
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            transition: var(--transition-smooth);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            height: var(--nav-height);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            transition: var(--transition-smooth);
+            border-bottom: 1px solid transparent;
+        }
+
+        nav.scrolled {
+            background: rgba(5, 5, 8, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom-color: var(--glass-border);
+        }
+
+        .nav-container {
+            width: 100%;
+            max-width: 1200px;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            color: white;
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 32px;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active { color: var(--text-primary); }
+
+        .mobile-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        #hero {
+            height: 100vh;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding-top: var(--nav-height);
+        }
+
+        .hero-badge {
+            display: inline-block;
+            margin-bottom: 24px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--accent-primary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .hero-title {
+            font-size: clamp(3rem, 8vw, 5rem);
+            margin-bottom: 24px;
+            line-height: 1.1;
+            font-weight: 700;
+            background: linear-gradient(to right, #ffffff, #a8a8b8);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            max-width: 620px;
+            margin-bottom: 40px;
+            color: var(--text-secondary);
+            font-size: clamp(1.1rem, 2vw, 1.25rem);
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            overflow: hidden;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            background: #000;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(139, 92, 246, 0.1);
+        }
+
+        .video-container video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 20px;
+            object-fit: cover;
+        }
+
+        .video-play-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.35));
+            border: none;
+            cursor: pointer;
+            transition: opacity 0.25s ease;
+        }
+
+        .video-play-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .video-play-icon {
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.55);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            color: white;
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-left: 4px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .process-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+        }
+
+        .process-step { position: relative; }
+
+        .step-number {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: rgba(255, 255, 255, 0.05);
+            font-size: 3rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .step-icon {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 24px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--gradient-bg);
+            font-size: 1.5rem;
+        }
+
+        .process-step h3 {
+            margin-bottom: 12px;
+            font-size: 1.25rem;
+        }
+
+        .process-step p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .split-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .image-showcase {
+            width: 100%;
+            aspect-ratio: 4 / 5;
+            overflow: hidden;
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            background: linear-gradient(135deg, #2a2a35 0%, #1a1a24 100%);
+            position: relative;
+        }
+
+        .comparison-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .comparison-image {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+        }
+
+        .img-avatar { z-index: 1; }
+        .img-original {
+            z-index: 2;
+            clip-path: polygon(0 0, 50% 0, 50% 100%, 0 100%);
+        }
+
+        .slider-handle {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            z-index: 3;
+            width: 4px;
+            height: 100%;
+            background: var(--accent-primary);
+            transform: translateX(-50%);
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.5);
+            pointer-events: none;
+        }
+
+        .slider-handle::after {
+            content: "↔";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 40px;
+            height: 40px;
+            border: 2px solid white;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: translate(-50%, -50%);
+            font-size: 1.2rem;
+        }
+
+        .slider-input {
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            opacity: 0;
+            cursor: col-resize;
+        }
+
+        .image-label {
+            position: absolute;
+            top: 20px;
+            z-index: 5;
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .label-original { left: 20px; }
+        .label-avatar { right: 20px; }
+
+        .audio-player-container {
+            width: 100%;
+            padding: 30px;
+            text-align: center;
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .audio-waveform {
+            width: 100%;
+            height: 60px;
+            margin: 20px 0;
+            border-radius: 4px;
+            opacity: 0.3;
+            background: repeating-linear-gradient(
+                90deg,
+                var(--text-secondary) 0,
+                var(--text-secondary) 2px,
+                transparent 2px,
+                transparent 8px
+            );
+        }
+
+        .chat-container {
+            max-width: 800px;
+            height: 500px;
+            margin: 0 auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-history {
+            flex-grow: 1;
+            margin-bottom: 20px;
+            padding-right: 10px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .chat-history::-webkit-scrollbar { width: 6px; }
+        .chat-history::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 4px;
+        }
+        .chat-history::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+        }
+
+        .chat-message {
+            max-width: 80%;
+            display: flex;
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        .message-user { align-self: flex-end; }
+        .message-ai { align-self: flex-start; }
+
+        .message-content {
+            padding: 14px 18px;
+            border-radius: 18px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .message-user .message-content {
+            background: var(--accent-primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .message-ai .message-content {
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.08);
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-input-area {
+            display: flex;
+            gap: 12px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            font-family: inherit;
+            transition: var(--transition-smooth);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.2);
+        }
+
+        .chat-input-area .form-input {
+            flex-grow: 1;
+            border-radius: 30px;
+            padding: 16px 24px;
+        }
+
+        .send-btn {
+            border-radius: 30px;
+            padding: 16px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 8px 0;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--text-secondary);
+            animation: typingBounce 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        footer {
+            margin-top: 60px;
+            padding: 40px 20px;
+            border-top: 1px solid var(--glass-border);
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        @media (max-width: 900px) {
+            .split-section { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                position: absolute;
+                top: var(--nav-height);
+                left: 0;
+                width: 100%;
+                padding: 40px 0;
+                border-bottom: 1px solid var(--glass-border);
+                background: rgba(5, 5, 8, 0.95);
+                backdrop-filter: blur(20px);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 24px;
+                transform: translateY(-150%);
+                transition: var(--transition-smooth);
+            }
+
+            .nav-links.active { transform: translateY(0); }
+            .mobile-toggle { display: block; }
+            section { padding: 80px 20px; }
+            .section-title { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-bg"></div>
+
+    <nav id="navbar">
+        <div class="nav-container">
+            <a href="#hero" class="logo">Anatomija.AI</a>
+            <button class="mobile-toggle" aria-label="Atidaryti meniu">☰</button>
+            <ul class="nav-links">
+                <li><a href="#hero" class="active">Pradžia</a></li>
+                <li><a href="#demo">Demo</a></li>
+                <li><a href="#procesas">Procesas</a></li>
+                <li><a href="#avataras">Avataras</a></li>
+                <li><a href="#audio">Audio</a></li>
+                <li><a href="#video">Video</a></li>
+                <li><a href="#kontaktai">Kontaktai</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <header id="hero">
+        <div class="hero-badge reveal">Edukacinis gidas</div>
+        <h1 class="hero-title reveal reveal-delay-1">Skaitmeninės gyvybės anatomija</h1>
+        <p class="hero-subtitle reveal reveal-delay-2">
+            Atraskite procesą, kaip iš vienos nuotraukos ir teksto, pasitelkiant pažangiausius dirbtinio intelekto įrankius,
+            sukuriamas interaktyvus, kalbantis avataras.
+        </p>
+        <a href="#procesas" class="btn reveal reveal-delay-3">Peržiūrėti procesą</a>
+    </header>
+
+    <section id="demo">
+        <div class="section-header reveal">
+            <h2 class="section-title">Atgijusi skaitmeninė gyvybė</h2>
+            <p class="section-subtitle">
+                Taip atrodo avataras, sukurtas sujungus statinę nuotrauką, sintetinį balsą ir DI video technologijas.
+            </p>
+        </div>
+        <div class="video-container reveal reveal-delay-1">
+            <video controls autoplay id="heroVideo">
+                <source src="final-video.mp4" type="video/mp4">
+                Jūsų naršyklė nepalaiko vaizdo įrašų peržiūros.
+            </video>
+            <button class="video-play-overlay" id="videoPlayOverlay" aria-label="Paleisti vaizdo įrašą">
+                <span class="video-play-icon">▶</span>
+            </button>
+        </div>
+    </section>
+
+    <section id="procesas">
+        <div class="section-header reveal">
+            <h2 class="section-title">Norite išmokti patys?</h2>
+            <p class="section-subtitle">Trys pagrindinės fazės, per kurias statinė informacija tampa skaitmenine gyvybe.</p>
+        </div>
+
+        <div class="process-grid">
+            <div class="glass-card process-step reveal">
+                <div class="step-number">01</div>
+                <div class="step-icon">📸</div>
+                <h3>Avataro kūrimas</h3>
+                <p>
+                    Į sistemą įkeliama jūsų originali nuotrauka kartu su tekstine užklausa (<em>prompt</em>).
+                    DI generatorius pritaiko norimą stilių, išsaugodamas veido bruožus ir natūralią šypseną.
+                </p>
+            </div>
+            <div class="glass-card process-step reveal reveal-delay-1">
+                <div class="step-number">02</div>
+                <div class="step-icon">🎙️</div>
+                <h3>Balso generavimas</h3>
+                <p>
+                    Paruoštas tekstinis scenarijus perkeliamas į „ElevenLabs“. <em>Text-to-Voice</em> technologija
+                    sukuria realistišką audio takelį su tinkamomis intonacijomis ir pauzėmis.
+                </p>
+            </div>
+            <div class="glass-card process-step reveal reveal-delay-2">
+                <div class="step-number">03</div>
+                <div class="step-icon">🎬</div>
+                <h3>Video sintezė</h3>
+                <p>
+                    Nuotrauka ir audio failas sujungiami „HeyGen“ platformoje. Dirbtinis intelektas sinchronizuoja lūpų judesius
+                    (<em>lip-sync</em>) bei prideda mikromimikas.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="avataras" class="split-section">
+        <div class="reveal">
+            <h2 class="section-title">Avataro vizualizacija</h2>
+            <p class="section-subtitle" style="margin-left:0; margin-bottom:24px; text-align:left;">
+                Viskas prasideda nuo kokybiško vaizdo, kuris sukuriamas naudojant DI vaizdų generatorius.
+                Norint visiškai suasmeninto rezultato, įkeliama originali nuotrauka su detalia tekstine užklausa.
+                Paruoštas statinis vaizdas tampa atskaitos tašku vėlesnei animacijai.
+            </p>
+            <ul style="list-style:none; padding:0; color:var(--text-secondary);">
+                <li style="margin-bottom:12px;">✓ Generavimas pagal tekstines užklausas</li>
+                <li style="margin-bottom:12px;">✓ Suasmeninimas naudojant bazinę nuotrauką</li>
+                <li style="margin-bottom:12px;">✓ Natūralios šypsenos ir veido išraiškos išsaugojimas</li>
+            </ul>
+        </div>
+        <div class="image-showcase reveal reveal-delay-1">
+            <div class="comparison-container">
+                <img src="avataras.png" alt="AI sugeneruotas avataras" class="comparison-image img-avatar">
+                <img src="originalas.JPG" alt="Originali nuotrauka" class="comparison-image img-original" id="imgOriginal">
+                <span class="image-label label-original">Originalas</span>
+                <span class="image-label label-avatar">Avataras</span>
+                <div class="slider-handle" id="sliderHandle"></div>
+                <input type="range" min="0" max="100" value="50" class="slider-input" id="sliderInput">
+            </div>
+        </div>
+    </section>
+
+    <section id="audio" class="split-section">
+        <div class="reveal">
+            <div class="glass-card audio-player-container">
+                <p style="color:var(--text-secondary); margin-bottom:16px; font-size:0.9rem;">Pavyzdinis sugeneruotas balsas</p>
+                <div class="audio-waveform"></div>
+                <audio controls style="width:100%; outline:none;">
+                    <source src="garsas.mp3" type="audio/mpeg">
+                    Jūsų naršyklė nepalaiko audio grotuvo.
+                </audio>
+            </div>
+        </div>
+        <div class="reveal reveal-delay-1">
+            <h2 class="section-title">Balso sintezė</h2>
+            <p class="section-subtitle" style="margin-left:0; text-align:left;">
+                Realistiškas balsas įkvepia gyvybės. Pirmiausia paruošiamas scenarijus, tada tekstas perkeliamas į
+                <strong>ElevenLabs</strong>. Naudojant pažangią <em>Text-to-Voice</em> technologiją, DI modelis sukuria
+                profesionalų audio takelį su natūraliomis pauzėmis, intonacijomis ir emocija.
+            </p>
+        </div>
+    </section>
+
+    <section id="video">
+        <div class="section-header reveal">
+            <h2 class="section-title">Gyvybės įkvėpimas</h2>
+            <p class="section-subtitle">
+                Paskutinis ir sudėtingiausias žingsnis – statinio vaizdo ir garso sujungimas, užtikrinant mikromimikų
+                ir lūpų sinchronizaciją (<em>lip-sync</em>).
+            </p>
+        </div>
+        <div class="glass-card reveal reveal-delay-1" style="text-align:center; padding:60px 20px;">
+            <div style="font-size:3rem; margin-bottom:20px;">⚙️</div>
+            <h3>Animavimas naudojant HeyGen</h3>
+            <p style="color:var(--text-secondary); max-width:650px; margin:16px auto 0;">
+                Įkėlus sugeneruotą nuotrauką ir audio failą į <strong>HeyGen</strong>, dirbtinis intelektas analizuoja fonemas,
+                sinchronizuoja lūpų judesius ir prideda natūralias mikromimikas.
+            </p>
+        </div>
+    </section>
+
+    <section id="panaudojimas">
+        <div class="section-header reveal">
+            <h2 class="section-title">Pasiruošęs tarnauti</h2>
+            <p class="section-subtitle">
+                Po šių trijų žingsnių kalbantis DI avataras yra baigtas ir gali būti pritaikomas įvairiuose kanaluose.
+            </p>
+        </div>
+        <div class="glass-card reveal reveal-delay-1" style="text-align:center; padding:50px 20px;">
+            <div style="font-size:3rem; margin-bottom:20px;">🚀</div>
+            <h3>Neribotos galimybės</h3>
+            <p style="color:var(--text-secondary); max-width:750px; margin:16px auto 0; font-size:1.05rem;">
+                Sukurtą vaizdo įrašą ar avatarą galite integruoti į svetainę, socialinių tinklų turinį, mokomuosius įrašus
+                arba naudoti kaip virtualų klientų aptarnavimo specialistą.
+            </p>
+        </div>
+    </section>
+
+    <section id="kontaktai">
+        <div class="section-header reveal">
+            <h2 class="section-title">Pasikalbėkime</h2>
+            <p class="section-subtitle">Turite klausimų apie avatarų kūrimo procesą ar galimybes? Užduokite klausimą!</p>
+        </div>
+        <div class="glass-card chat-container reveal reveal-delay-1">
+            <div class="chat-history" id="chatHistory">
+                <div class="chat-message message-ai">
+                    <div class="message-content">
+                        Sveiki! Esu jūsų interaktyvus gidas. Ką norėtumėte sužinoti apie skaitmeninės gyvybės kūrimą?
+                    </div>
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" class="form-input" placeholder="Įrašykite savo klausimą..." autocomplete="off">
+                <button id="sendBtn" class="btn send-btn">Siųsti</button>
+            </div>
+            <p style="text-align:center; font-size:0.8rem; color:var(--text-secondary); margin-top:16px;">
+                * Prašome užduoti klausimus, susijusius su kalbančių avatarų kūrimu ir technologijomis.
+            </p>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Skaitmeninės gyvybės anatomija. Visos teisės saugomos.</p>
+        <p style="margin-top:12px; font-size:0.85rem; color:var(--text-secondary);">
+            Dėl idėjų įgyvendinimo kreipkitės:
+            <a href="https://linkedin.com/in/barbara-kindereviciene" target="_blank" rel="noopener noreferrer"
+               style="color:var(--accent-primary); text-decoration:none; font-weight:500;">
+                Barbara Kinderevičienė (LinkedIn)
+            </a>
+        </p>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const mobileToggle = document.querySelector(".mobile-toggle");
+            const navLinks = document.querySelector(".nav-links");
+            const navbar = document.getElementById("navbar");
+            const sections = document.querySelectorAll("section, header");
+            const navItems = document.querySelectorAll(".nav-links a");
+            const revealElements = document.querySelectorAll(".reveal");
+
+            const sliderInput = document.getElementById("sliderInput");
+            const imgOriginal = document.getElementById("imgOriginal");
+            const sliderHandle = document.getElementById("sliderHandle");
+
+            const chatInput = document.getElementById("chatInput");
+            const sendBtn = document.getElementById("sendBtn");
+            const chatHistory = document.getElementById("chatHistory");
+            const heroVideo = document.getElementById("heroVideo");
+            const videoPlayOverlay = document.getElementById("videoPlayOverlay");
+
+            mobileToggle?.addEventListener("click", () => {
+                navLinks.classList.toggle("active");
+                mobileToggle.textContent = navLinks.classList.contains("active") ? "✕" : "☰";
+            });
+
+            document.querySelectorAll(".nav-links a").forEach((link) => {
+                link.addEventListener("click", () => {
+                    navLinks.classList.remove("active");
+                    if (mobileToggle) mobileToggle.textContent = "☰";
+                });
+            });
+
+            const revealObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add("active");
+                    observer.unobserve(entry.target);
+                });
+            }, { threshold: 0.15, rootMargin: "0px 0px -50px 0px" });
+
+            revealElements.forEach((el) => revealObserver.observe(el));
+
+            window.addEventListener("scroll", () => {
+                navbar.classList.toggle("scrolled", window.scrollY > 50);
+
+                let current = "";
+                sections.forEach((section) => {
+                    if (window.scrollY >= section.offsetTop - 200) current = section.id || "";
+                });
+
+                navItems.forEach((a) => {
+                    a.classList.toggle("active", a.getAttribute("href").includes(current));
+                });
+            });
+
+            function updateSliderPosition() {
+                if (!sliderInput || !imgOriginal || !sliderHandle) return;
+                const value = sliderInput.value;
+                imgOriginal.style.clipPath = `polygon(0 0, ${value}% 0, ${value}% 100%, 0 100%)`;
+                sliderHandle.style.left = `${value}%`;
+            }
+
+            sliderInput?.addEventListener("input", updateSliderPosition);
+            updateSliderPosition();
+
+            function addMessage(text, sender) {
+                const msg = document.createElement("div");
+                msg.className = `chat-message message-${sender}`;
+                const content = document.createElement("div");
+                content.className = "message-content";
+                content.textContent = text;
+                msg.appendChild(content);
+                chatHistory.appendChild(msg);
+                chatHistory.scrollTop = chatHistory.scrollHeight;
+            }
+
+            function addTypingIndicator() {
+                const id = `typing-${Date.now()}`;
+                const msg = document.createElement("div");
+                msg.className = "chat-message message-ai";
+                msg.id = id;
+                msg.innerHTML = `
+                    <div class="message-content">
+                        <div class="typing-indicator">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                    </div>
+                `;
+                chatHistory.appendChild(msg);
+                chatHistory.scrollTop = chatHistory.scrollHeight;
+                return id;
+            }
+
+            function removeTypingIndicator(id) {
+                const typing = document.getElementById(id);
+                if (typing) typing.remove();
+            }
+
+            const N8N_WEBHOOK_URL = "https://barbara2.app.n8n.cloud/webhook/ai-agentas";
+
+            async function handleSendMessage() {
+                const text = chatInput.value.trim();
+                if (!text) return;
+
+                addMessage(text, "user");
+                chatInput.value = "";
+                const typingId = addTypingIndicator();
+
+                try {
+                    const response = await fetch(N8N_WEBHOOK_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            sessionId: "demo-session",
+                            chatInput: text
+                        })
+                    });
+
+                    const data = await response.json();
+                    console.log("n8n response data:", data);
+                    removeTypingIndicator(typingId);
+                    const aiResponse =
+                        data?.output ||
+                        data?.text ||
+                        data?.[0]?.output ||
+                        data?.[0]?.text;
+                        addMessage(data.output || data.text || data.response || (typeof data === 'string' ? data : JSON.stringify(data)), 'ai');;
+                } catch (error) {
+                    console.error("Klaida susisiekiant su n8n:", error);
+                    removeTypingIndicator(typingId);
+                    addMessage("Nepavyko susisiekti su n8n agentu. Patikrinkite webhook URL ir CORS nustatymus.", "ai");
+                }
+            }
+
+            sendBtn?.addEventListener("click", handleSendMessage);
+            chatInput?.addEventListener("keypress", (e) => {
+                if (e.key === "Enter") handleSendMessage();
+            });
+
+            function setOverlayState() {
+                if (!heroVideo || !videoPlayOverlay) return;
+                const shouldHide = !heroVideo.paused && !heroVideo.ended;
+                videoPlayOverlay.classList.toggle("hidden", shouldHide);
+            }
+
+            videoPlayOverlay?.addEventListener("click", async () => {
+                try {
+                    await heroVideo?.play();
+                } catch (error) {
+                    console.warn("Video paleidimas užblokuotas naršyklės:", error);
+                }
+                setOverlayState();
+            });
+
+            heroVideo?.addEventListener("play", setOverlayState);
+            heroVideo?.addEventListener("pause", setOverlayState);
+            heroVideo?.addEventListener("ended", setOverlayState);
+            heroVideo?.addEventListener("loadeddata", setOverlayState);
+            setOverlayState();
+        });
+    </script>
+</body>
+</html>
